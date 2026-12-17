@@ -1,4 +1,4 @@
-﻿
+﻿using NumberQuest.Events;
 using NumberQuest.Interfaces;
 using NumberQuest.Models;
 
@@ -12,7 +12,7 @@ namespace NumberQuest.Services
         private int _secretNumber;
         private bool _isStarted;
 
-        public event EventHandler<NumberQuest.Events.GameEventArgs>? GameEvent;
+        public event EventHandler<GameEventArgs>? GameEvent;
 
         public int AttemptsUsed { get; private set; }
 
@@ -40,7 +40,8 @@ namespace NumberQuest.Services
             IsWon = false;
             _isStarted = true;
 
-            LastMessage = "Игра началась!";
+            Notify("Игра началась! Угадайте число от " +
+                settings.MinNumber + " до " + settings.MaxNumber + ".");
         }
 
         public bool MakeGuess(int number)
@@ -54,7 +55,7 @@ namespace NumberQuest.Services
             if (number < _settings.MinNumber ||
                 number > _settings.MaxNumber)
             {
-                LastMessage = "Число находится вне заданного диапазона.";
+                Notify("Число находится вне заданного диапазона.");
                 return false;
             }
 
@@ -64,26 +65,32 @@ namespace NumberQuest.Services
             {
                 IsWon = true;
                 IsFinished = true;
-                LastMessage = "Поздравляем! Вы угадали число!";
+                Notify("Поздравляем! Вы угадали число!");
                 return true;
             }
 
-            if (number < _secretNumber)
-            {
-                LastMessage = "Загаданное число больше.";
-            }
-            else
-            {
-                LastMessage = "Загаданное число меньше.";
-            }
+            string hint = number < _secretNumber
+                ? "Загаданное число больше."
+                : "Загаданное число меньше.";
 
             if (AttemptsUsed >= _settings.MaxAttempts)
             {
                 IsFinished = true;
-                LastMessage += " Попытки закончились!";
+                Notify(hint + " Попытки закончились! Было загадано число " +
+                    _secretNumber + ".");
+            }
+            else
+            {
+                Notify(hint);
             }
 
             return false;
+        }
+
+        private void Notify(string message)
+        {
+            LastMessage = message;
+            GameEvent?.Invoke(this, new GameEventArgs(message));
         }
     }
 }

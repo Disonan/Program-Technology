@@ -1,5 +1,4 @@
-﻿
-using NumberQuest.Interfaces;
+﻿using NumberQuest.Interfaces;
 
 namespace NumberQuest.Services
 {
@@ -9,7 +8,7 @@ namespace NumberQuest.Services
 
         public int Generate(int min, int max)
         {
-            return _random.Next(min, max + 1);
+            return (int)_random.NextInt64(min, (long)max + 1);
         }
     }
 }

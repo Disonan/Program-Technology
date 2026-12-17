@@ -1,4 +1,4 @@
-﻿
+﻿using NumberQuest.Interfaces;
 using NumberQuest.Models;
 using NumberQuest.Services;
 
@@ -53,13 +53,13 @@ Console.WriteLine("Диапазон: " + settings.MinNumber +
 Console.WriteLine("Попыток: " + settings.MaxAttempts);
 
 Console.WriteLine();
-Console.WriteLine("Игра начинается!");
-Console.WriteLine();
-
 RandomNumberGeneratorService randomGenerator =
     new RandomNumberGeneratorService();
 
-GameService game = new GameService(randomGenerator);
+IGame game = new GameService(randomGenerator);
+
+// Подписываемся до Start, чтобы получить уведомление о начале игры
+game.GameEvent += (sender, e) => Console.WriteLine(e.Message);
 
 game.Start(settings);
 
@@ -72,7 +72,6 @@ while (!game.IsFinished)
 
     game.MakeGuess(guess);
 
-    Console.WriteLine(game.LastMessage);
     Console.WriteLine(
         "Использовано попыток: " +
         game.AttemptsUsed + "/" + settings.MaxAttempts);
@@ -80,16 +79,6 @@ while (!game.IsFinished)
     Console.WriteLine();
 }
 
-if (game.IsWon)
-{
-    Console.WriteLine("ПОБЕДА! Вы угадали загаданное число!");
-}
-else
-{
-    Console.WriteLine("ИГРА ОКОНЧЕНА! Попытки закончились.");
-}
-
-Console.WriteLine();
 Console.WriteLine("Спасибо за игру!");
 
 static int ReadNumber(
